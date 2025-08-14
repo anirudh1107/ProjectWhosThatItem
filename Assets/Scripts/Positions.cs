@@ -18,6 +18,7 @@ public class Positions : MonoBehaviour
     public Transform[] rightPosition;
     public Transform[] topPosition;
     public Transform[] bottomPosition;
+    public Transform[] buttonPositions;
 
     public Dictionary<Transform, bool> availablePosition = new Dictionary<Transform, bool>();
 
@@ -123,5 +124,57 @@ public class Positions : MonoBehaviour
         }
 
         return null; // No available positions on other sides
+    }
+
+    // Separate method for button positions - doesn't affect enemy position dictionary
+    public Transform GetRandomButtonPosition()
+    {
+        if (buttonPositions == null || buttonPositions.Length == 0)
+        {
+            Debug.LogWarning("No button positions available! Make sure buttonPositions array is populated.");
+            return null;
+        }
+
+        // Filter out null positions
+        List<Transform> validPositions = buttonPositions.Where(p => p != null).ToList();
+        
+        if (validPositions.Count == 0)
+        {
+            Debug.LogWarning("All button positions are null!");
+            return null;
+        }
+
+        int randomIndex = UnityEngine.Random.Range(0, validPositions.Count);
+        return validPositions[randomIndex];
+    }
+
+    // Get multiple random button positions (for spawning 3 buttons)
+    public List<Transform> GetRandomButtonPositions(int count)
+    {
+        List<Transform> selectedPositions = new List<Transform>();
+        
+        if (buttonPositions == null || buttonPositions.Length == 0)
+        {
+            Debug.LogWarning("No button positions available!");
+            return selectedPositions;
+        }
+
+        List<Transform> availablePositions = buttonPositions.Where(p => p != null).ToList();
+        
+        if (availablePositions.Count < count)
+        {
+            Debug.LogWarning($"Not enough button positions! Need {count}, but only {availablePositions.Count} available.");
+            count = availablePositions.Count;
+        }
+
+        // Select random positions without repeats
+        for (int i = 0; i < count; i++)
+        {
+            int randomIndex = UnityEngine.Random.Range(0, availablePositions.Count);
+            selectedPositions.Add(availablePositions[randomIndex]);
+            availablePositions.RemoveAt(randomIndex);
+        }
+
+        return selectedPositions;
     }
 }
